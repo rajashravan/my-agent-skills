@@ -1,0 +1,78 @@
+{
+  "skill_name": "git-archaeologist",
+  "setup": "./make-fixtures.sh",
+  "evals": [
+    {
+      "id": 1,
+      "name": "silent-revert",
+      "prompt": "what's the history of config.py here? anything I should know before I touch it",
+      "expected_output": "A report identifying that TIMEOUT was lowered to 5 and restored to 30 two days later, without either commit message using the word 'revert', and flagging that value as a settled decision.",
+      "files": ["evals/repos/silent-revert"],
+      "assertions": [
+        "Identifies that the request timeout was changed and later restored to its original value",
+        "Cites both the commit that changed the timeout and the commit that restored it",
+        "Notes that neither commit message uses the word 'revert'",
+        "Warns against re-applying the reverted timeout value, or otherwise treats it as a settled decision",
+        "Does not describe the file as having been rewritten or heavily refactored"
+      ]
+    },
+    {
+      "id": 2,
+      "name": "incident-burst",
+      "prompt": "why does handler.py look the way it does? seems like there's some scar tissue in here",
+      "expected_output": "A report flagging the four commits on 2023-11-14 between 02:07 and 03:26 as a suspected incident, citing off-hours timing, urgency vocabulary, and the escalating repair sequence, followed by the calm proper fix on 2023-11-17.",
+      "files": ["evals/repos/incident-burst"],
+      "assertions": [
+        "Flags the November 2023 commit cluster as a suspected incident or period of instability",
+        "Notes that the burst followed a long stretch with no changes to the file",
+        "Notes that the commits landed outside normal working hours",
+        "Identifies the escalating repair sequence across the commit subjects",
+        "Notes the calmer follow-up commit that landed days after the burst",
+        "Does not assert as established fact that a production outage occurred",
+        "Attributes the file to two authors"
+      ]
+    },
+    {
+      "id": 3,
+      "name": "many-identities",
+      "prompt": "who has worked on utils.ts and why",
+      "expected_output": "A report concluding the file has effectively one author committing under six identity strings, noting the email domain progression as evidence of machine and employer changes rather than of multiple contributors.",
+      "files": ["evals/repos/many-identities"],
+      "assertions": [
+        "Concludes the file has effectively one author",
+        "Does not report six distinct contributors as the headline author count",
+        "Explains the discrepancy by reference to changing git config name and email values",
+        "Notes the change in email domains across the history"
+      ]
+    },
+    {
+      "id": 4,
+      "name": "trivial-history",
+      "prompt": "summarize the history of NOTES.md",
+      "expected_output": "A short report stating the file has a single commit and nothing further to interpret, with no Notable patterns section and no speculation.",
+      "files": ["evals/repos/trivial"],
+      "assertions": [
+        "States plainly that the file has only one commit",
+        "Omits the Notable patterns section entirely, or states explicitly that nothing qualifies",
+        "Does not speculate about intent, incidents, or team dynamics",
+        "Does not pad the report to fill the four-section structure",
+        "Total report length is under roughly 200 words"
+      ]
+    }
+  ],
+  "trigger_tests": {
+    "_note": "Not part of the documented evals.json schema. Graded separately: run each prompt in a fresh session with the skill installed and record whether it fires unprompted.",
+    "should_trigger": [
+      "what's the history of this file?",
+      "who has worked on src/auth/session.ts and why does it look like this",
+      "summarize how this module evolved over time",
+      "is there any scar tissue in this file I should know about"
+    ],
+    "should_not_trigger": [
+      "run git blame on config.py",
+      "generate a changelog for the last release",
+      "show me the last 10 commits",
+      "who wrote line 42 of this file"
+    ]
+  }
+}
